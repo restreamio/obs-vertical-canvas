@@ -26,6 +26,12 @@ AllowNoIcons=yes
 WizardStyle=modern
 WizardResizable=yes
 SetupIconFile="../media/icon.ico"
+; Setup has to sign its uninstaller and its temporary self-copy itself: signing only the finished
+; installer leaves them unsigned. The sign tool is defined on the compiler command line, and only
+; for signed builds.
+#ifdef Codesign
+SignTool=digicert
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
