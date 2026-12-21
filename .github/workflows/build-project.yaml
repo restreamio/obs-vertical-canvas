@@ -357,17 +357,13 @@ jobs:
           target: x64
           config: ${{ needs.check-event.outputs.config }}
           package: ${{ fromJSON(needs.check-event.outputs.package) }}
+          codesign: ${{ fromJSON(needs.check-event.outputs.codesign) }}
+          codesignIdent: ${{ secrets.SM_KEYPAIR }}
 
       # - name: Code Sign Installer
       #   if: success()
       #   run: |
       #     & 'C:/Program Files (x86)/Windows Kits/10/bin/10.0.20348.0/x64/signtool.exe' sign /f certificate\certificate.pfx /p '${{ secrets.WINDOWS_CSC_PASS }}' /t http://timestamp.comodoca.com/authenticode ./release/${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-windows-x64-Installer.exe
-
-      - name: Sign Installer using DigiCert
-        if: success() && fromJSON(needs.check-event.outputs.codesign)
-        run: |
-          smctl sign --keypair-alias ${{ secrets.SM_KEYPAIR }} --exit-non-zero-on-fail --input "./release/${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-windows-x64-Installer.exe"
-        shell: cmd
 
       - name: Verify signatures
         if: success() && fromJSON(needs.check-event.outputs.codesign)

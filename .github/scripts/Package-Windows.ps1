@@ -3,7 +3,8 @@ param(
     [ValidateSet('x64')]
     [string] $Target = 'x64',
     [ValidateSet('Debug', 'RelWithDebInfo', 'Release', 'MinSizeRel')]
-    [string] $Configuration = 'RelWithDebInfo'
+    [string] $Configuration = 'RelWithDebInfo',
+    [switch] $Codesign
 )
 
 $ErrorActionPreference = 'Stop'
@@ -79,10 +80,18 @@ function Package {
     Copy-Item "${IsccFile}" -Destination "${ProjectRoot}/release"
     Copy-Item "${ProjectRoot}/media/icon.ico" -Destination "${ProjectRoot}/release"
 
+    $SignArgs = @()
+
+    if ( $Codesign ) {
+        $SignScript = Join-Path -Path $ScriptHome -ChildPath 'Sign-Windows.ps1'
+        # $q and $f are Inno Setup placeholders: a quote, and the quoted path of the file to sign
+        $SignArgs = @('/DCodesign=1', ('/Sdigicert=pwsh.exe -NoProfile -File $q{0}$q $f' -f $SignScript))
+    }
+
     Log-Information 'Creating InnoSetup installer...'
     Push-Location -Stack BuildTemp
     Ensure-Location -Path "${ProjectRoot}/release"
-    Invoke-External iscc ${IsccFile} /O. /F"${OutputName}-Installer"
+    Invoke-External iscc ${IsccFile} /O. /F"${OutputName}-Installer" @SignArgs
     Pop-Location -Stack BuildTemp
 
     Log-Group "Archiving ${ProductName}..."
